@@ -1,47 +1,47 @@
 name: SakurajimaMai
 
 on:
-    push:
-        branches:
-          - main
-    workflow_dispatch:
-    schedule:
-        - cron: '0 0/4 * * *'
-    repository_dispatch:
-        types: joy
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0/4 * * *'
 
 jobs:
-    run:
-        runs-on: self-hosted
-        strategy:
-            matrix:
-                python-version: [3.9]
-        steps:
-            - name: Checkout
-              run: |
-                export selfhosted_home=~
-                if [ ! -d "$selfhosted_home/SakurajimaMai" ]; then
-                  git clone https://github.com/0Chencc/SakurajimaMai $selfhosted_home/SakurajimaMai
-                fi
-            - uses: actions/checkout@v2
-            - name: Set up Python ${{ matrix.python-version }}
-              uses: actions/setup-python@v2
-              with:
-                python-version: ${{ matrix.python-version }}
-            - name: Install dependencies
-              run: |
-                  python3.9 -m pip install --upgrade pip
-                  if [ -f requirements.txt ]; then python3.9 -m pip install -r requirements.txt ; fi
-            - name: 'SakurajimaMai'
-              run: |
-                  python3.9 ./src/main.py
-              env:
-                  BREAKFAST: ${{ secrets.BREAKFAST }}
-                  LUNCH: ${{ secrets.LUNCH }}
-                  DINNER: ${{ secrets.DINNER }}
-                  WB_UIDS: ${{ secrets.WB_UIDS }}
-                  BUPIDS: ${{ secrets.BUPIDS }}
-                  BAIDS: ${{ secrets.BAIDS }}
-                  AUPIDS: ${{ secrets.AUPIDS }}
-                  SECRET: ${{ secrets.SECRET }}
-                  WEBHOOK: ${{ secrets.WEBHOOK }}
+  run:
+    runs-on: self-hosted  # 这行告诉GitHub使用您的自托管Runner
+    
+    steps:
+      - name: Checkout code
+        run: |
+          cd ~
+          if [ ! -d "SakurajimaMai" ]; then
+            git clone https://github.com/qq717766812/SakurajimaMai
+          else
+            cd SakurajimaMai
+            git pull origin main
+          fi
+
+      - name: Setup Python
+        run: |
+          cd ~/SakurajimaMai
+          python3 -m venv venv
+          source venv/bin/activate
+          pip install --upgrade pip
+          pip install requests pytz python-dotenv requests-html
+
+      - name: Run Application
+        run: |
+          cd ~/SakurajimaMai
+          source venv/bin/activate
+          python src/main.py
+        env:
+          BREAKFAST: ${{ secrets.BREAKFAST }}
+          LUNCH: ${{ secrets.LUNCH }}
+          DINNER: ${{ secrets.DINNER }}
+          WB_UIDS: ${{ secrets.WB_UIDS }}
+          BUPIDS: ${{ secrets.BUPIDS }}
+          BAIDS: ${{ secrets.BAIDS }}
+          AUPIDS: ${{ secrets.AUPIDS }}
+          SECRET: ${{ secrets.SECRET }}
+          WEBHOOK: ${{ secrets.WEBHOOK }}
